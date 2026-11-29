@@ -1,0 +1,33 @@
+<section class="rounded-lg bg-brand-light px-5 py-8 sm:px-10 sm:py-10">
+  <h1 class="text-2xl font-bold leading-snug text-gray-900 md:text-3xl">
+    月次収支報告書を登録するだけで、確定申告の「収入の内訳」が完成する
+  </h1>
+  <p class="mt-4 text-sm text-gray-600">
+    管理会社に物件を任せている会社員大家のための、青色申告決算書（不動産所得用）の作成支援アプリです。
+  </p>
+
+  <%# リンク先は仮。認証機能の issue で差し替える %>
+  <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+    <%= link_to "新規登録（無料）", "#", class: "rounded-md bg-brand px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-dark" %>
+    <%= link_to "ログイン", "#", class: "rounded-md border border-brand bg-white px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+  </div>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-lg font-bold text-gray-900">できること</h2>
+
+  <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+    <div class="rounded-lg border border-gray-300 bg-white p-5">
+      <h3 class="text-sm font-bold text-gray-900">報告書と同じ並びで入力</h3>
+      <p class="mt-2 text-xs leading-relaxed text-gray-600">1か月分・全室を1画面で入力。前月の内容が初期値として入ります。</p>
+    </div>
+    <div class="rounded-lg border border-gray-300 bg-white p-5">
+      <h3 class="text-sm font-bold text-gray-900">入居者の交代も契約ごとに</h3>
+      <p class="mt-2 text-xs leading-relaxed text-gray-600">同じ月に入居者が替わっても、契約ごとの年額に正しく集計します。</p>
+    </div>
+    <div class="rounded-lg border border-gray-300 bg-white p-5">
+      <h3 class="text-sm font-bold text-gray-900">敷金の残高を自動計算</h3>
+      <p class="mt-2 text-xs leading-relaxed text-gray-600">受領・返還・償却の日付から、各年末の残高を計算します。</p>
+    </div>
+  </div>
+</section>
