@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* 画面遷移図（Figma）の配色 */
+@theme {
+  --color-brand: #1f6b45;       /* ヘッダー・メインボタンの緑 */
+  --color-brand-dark: #17563a;  /* ボタンにマウスを乗せたときの緑 */
+  --color-brand-light: #e6efea; /* ヒーロー部分の薄い緑 */
+}

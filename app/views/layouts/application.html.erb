@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
     <title><%= content_for(:title) || "大家さんの決算メーカー" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,9 +23,13 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="flex min-h-screen flex-col bg-white text-gray-900">
+    <%= render "shared/header" %>
+
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
       <%= yield %>
     </main>
+
+    <%= render "shared/footer" %>
   </body>
 </html>
