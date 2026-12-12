@@ -24,6 +24,8 @@ services:
       DATABASE_HOST: db
       DATABASE_USERNAME: postgres
       DATABASE_PASSWORD: password
+      # system spec は、selenium コンテナの Chrome をリモートで動かす（spec/support/capybara.rb）
+      SELENIUM_DRIVER_URL: http://selenium:4444
     volumes:
       - .:/app
       - bundle:/usr/local/bundle
@@ -32,6 +34,14 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      selenium:
+        condition: service_started
+
+  # system spec 用のブラウザ（Chrome）。web コンテナから http://selenium:4444 で操作する
+  selenium:
+    image: selenium/standalone-chromium
+    # Docker の中の Chrome が共有メモリ（/dev/shm）不足で落ちるのを防ぐ
+    shm_size: 2gb
 
 volumes:
   postgres_data:
