@@ -1,0 +1,34 @@
+<%# 物件の登録・編集フォーム（Figma ⑨ の入力欄の並び：物件名・貸家等の別・所在地） %>
+<%= render "shared/error_messages", record: property %>
+
+<%= form_with model: property, url: property_path, class: "mt-5" do |form| %>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-[12rem_12rem_1fr]">
+    <div>
+      <%= form.label :name, class: "block text-xs text-gray-600" %>
+      <%= form.text_field :name, required: true, maxlength: 100, autofocus: true,
+            placeholder: "例：サンプルハイツ",
+            class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :category, class: "block text-xs text-gray-600" %>
+      <%= form.select :category, Property.category_options, { prompt: "選択してください" },
+            required: true,
+            class: "mt-1 block w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :address, class: "block text-xs text-gray-600" %>
+      <%= form.text_field :address, required: true, maxlength: 255,
+            placeholder: "例：東京都〇〇区〇〇1-2-3",
+            class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+    <% if property.persisted? %>
+      <%= link_to "キャンセル", property_path, class: "rounded-md border border-brand bg-white px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+    <% end %>
+    <%= form.submit "保存する", class: "cursor-pointer rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark" %>
+  </div>
+<% end %>

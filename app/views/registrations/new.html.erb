@@ -4,15 +4,7 @@
   <div class="w-full max-w-md rounded-lg border border-gray-300 bg-white p-6 sm:p-8">
     <h1 class="text-xl font-bold text-gray-900">ユーザー登録</h1>
 
-    <% if @user.errors.any? %>
-      <div id="error_explanation" class="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-        <ul class="list-disc space-y-1 pl-5">
-          <% @user.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
+    <%= render "shared/error_messages", record: @user %>
 
     <%= form_with model: @user, url: registration_path, class: "mt-5 space-y-4" do |form| %>
       <div>

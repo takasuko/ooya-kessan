@@ -1,6 +1,8 @@
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
+  # テーブルは 1 対多。MVP では 1 ユーザー 1 物件として、画面では最初の 1 件だけを使う
+  has_many :properties, dependent: :destroy
 
   # 前後の空白を除き、小文字にそろえてから保存・検索する
   normalizes :email_address, with: ->(e) { e.strip.downcase }

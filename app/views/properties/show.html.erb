@@ -1,0 +1,55 @@
+<% content_for :title, "物件・部屋 | 大家さんの決算メーカー" %>
+
+<h1 class="text-xl font-bold text-gray-900">物件・部屋</h1>
+
+<%# 物件の情報（Figma ⑨ の入力欄と同じ並び） %>
+<dl class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[12rem_12rem_1fr]">
+  <div>
+    <dt class="text-xs text-gray-600"><%= Property.human_attribute_name(:name) %></dt>
+    <dd class="mt-1 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm"><%= @property.name %></dd>
+  </div>
+  <div>
+    <dt class="text-xs text-gray-600"><%= Property.human_attribute_name(:category) %></dt>
+    <dd class="mt-1 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm"><%= @property.human_enum(:category) %></dd>
+  </div>
+  <div>
+    <dt class="text-xs text-gray-600"><%= Property.human_attribute_name(:address) %></dt>
+    <dd class="mt-1 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm"><%= @property.address %></dd>
+  </div>
+</dl>
+
+<%# 部屋の一覧。「現在の入居者」列は、入居者（契約）の画面を作るときに追加する %>
+<div class="mt-6 overflow-x-auto">
+  <table class="w-full min-w-[32rem] border-collapse border border-gray-300 text-sm">
+    <thead class="bg-gray-100 text-left text-xs text-gray-700">
+      <tr>
+        <th class="border border-gray-300 px-3 py-2 font-bold"><%= Room.human_attribute_name(:number) %></th>
+        <th class="border border-gray-300 px-3 py-2 font-bold"><%= Room.human_attribute_name(:area) %></th>
+        <th class="border border-gray-300 px-3 py-2 font-bold"><%= Room.human_attribute_name(:usage) %></th>
+        <th class="w-20 border border-gray-300 px-3 py-2"><span class="sr-only">操作</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @rooms.each do |room| %>
+        <tr id="<%= dom_id(room) %>">
+          <td class="border border-gray-300 px-3 py-2"><%= room.number %></td>
+          <td class="border border-gray-300 px-3 py-2"><%= room.area.present? ? number_with_precision(room.area, precision: 2) : "—" %></td>
+          <td class="border border-gray-300 px-3 py-2"><%= room.human_enum(:usage) %></td>
+          <td class="border border-gray-300 px-3 py-2 text-center">
+            <%= link_to "編集", edit_property_room_path(room), class: "text-brand underline hover:text-brand-dark" %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @rooms.empty? %>
+        <tr>
+          <td colspan="4" class="border border-gray-300 px-3 py-6 text-center text-gray-500">まだ部屋がありません。「部屋を追加」から登録してください。</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-6 flex flex-col gap-3 sm:flex-row">
+  <%= link_to "物件を編集", edit_property_path, class: "rounded-md border border-brand bg-white px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+  <%= link_to "部屋を追加", new_property_room_path, class: "rounded-md bg-brand px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-dark" %>
+</div>

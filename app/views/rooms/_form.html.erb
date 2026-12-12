@@ -1,0 +1,31 @@
+<%# 部屋の追加・編集フォーム（Figma ⑨ の表の列：部屋番号・貸付面積・用途） %>
+<%= render "shared/error_messages", record: room %>
+
+<%# url は new なら /property/rooms、edit なら /property/rooms/:id になる %>
+<%= form_with model: room, url: room.persisted? ? property_room_path(room) : property_rooms_path, class: "mt-5" do |form| %>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:max-w-2xl">
+    <div>
+      <%= form.label :number, class: "block text-xs text-gray-600" %>
+      <%= form.text_field :number, required: true, maxlength: 20, autofocus: true,
+            placeholder: "例：101",
+            class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :area, class: "block text-xs text-gray-600" %>
+      <%= form.number_field :area, step: "0.01", min: "0.01", placeholder: "例：20.28",
+            class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :usage, class: "block text-xs text-gray-600" %>
+      <%= form.select :usage, Room.usage_options, {}, required: true,
+            class: "mt-1 block w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+    <%= link_to "キャンセル", property_path, class: "rounded-md border border-brand bg-white px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+    <%= form.submit "保存する", class: "cursor-pointer rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark" %>
+  </div>
+<% end %>

@@ -9,6 +9,12 @@ RSpec.describe "ログイン・ログアウト", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("ログインする")
     end
+
+    it "ログイン済みなら、ホームへ移動する" do
+      sign_in_as(user)
+      get new_session_path
+      expect(response).to redirect_to(home_path)
+    end
   end
 
   describe "POST /session" do
