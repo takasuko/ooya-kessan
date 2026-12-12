@@ -9,3 +9,5 @@ bundle install
 bin/rails assets:precompile
 bin/rails assets:clean
 bin/rails db:migrate
+# デモ用アカウントの架空データを作り直す（DEMO_USER_PASSWORD がなければ何もしない）
+bin/rails db:seed
