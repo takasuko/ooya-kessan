@@ -36,14 +36,25 @@ RSpec.describe "デモデータ（db/seeds.rb）" do
     expect(user.authenticate(password)).to be_truthy
   end
 
-  it "架空の物件（アパート 1 棟・6 部屋）と、2025/1〜2026/11 の月次データを作る" do
-    DemoData.call(password)
+  it "架空の物件（アパート 1 棟・6 部屋）と、2025/1〜実行した日の前の月の月次データを作る" do
+    # 年をまたいだ 2027/2/10 に実行すると、2027/1 まで作る
+    travel_to Date.new(2027, 2, 10) do
+      DemoData.call(password)
+    end
 
     expect(property).to be_apartment
     expect(property.rooms.count).to eq(6)
     months = MonthlyEntry.where(contract_id: property.contracts.select(:id)).distinct.pluck(:target_month)
     expect(months.min).to eq(Date.new(2025, 1, 1))
-    expect(months.max).to eq(Date.new(2026, 11, 1))
+    expect(months.max).to eq(Date.new(2027, 1, 1))
+  end
+
+  it "実行した年の収入の内訳に、未登録の月が出ない" do
+    travel_to Date.new(2027, 2, 10) do
+      DemoData.call(password)
+
+      expect(IncomeBreakdown.new(property: property, year: 2027).unregistered_months).to be_empty
+    end
   end
 
   it "何度実行しても重複せず、作り直す（他のユーザーのデータは消さない）" do

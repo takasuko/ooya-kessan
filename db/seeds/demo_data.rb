@@ -3,11 +3,11 @@
 #
 # - 人名・住所・金額はすべて架空
 # - 何度実行しても重複しないように、デモ用ユーザーのデータを消してから作り直す
-# - 月次データは 2025 年 1 月〜2026 年 11 月
+# - 月次データは 2025 年 1 月〜実行した日の前の月（報告書が届いている月）まで。
+#   年をまたいでも「未登録の月」が出ないように、最後の月は実行した日から決める
 module DemoData
   EMAIL = "demo@example.com".freeze
   FIRST_MONTH = Date.new(2025, 1, 1)
-  LAST_MONTH = Date.new(2026, 11, 1)
 
   PROPERTY = { name: "サンプルハイツ", category: :apartment, address: "東京都架空区見本町1-2-3" }.freeze
 
@@ -152,9 +152,14 @@ module DemoData
     months_for(contract).each { |month| create_entry(contract, definition, month) }
   end
 
-  # 月次データを作る月：2025/1〜2026/11 のうち、1 日でも入居していた月
+  # 月次データの最後の月：実行した日の前の月（月次入力の初期の月と同じ）
+  def self.last_month
+    MonthlyReport.default_month
+  end
+
+  # 月次データを作る月：2025/1〜前の月 のうち、1 日でも入居していた月
   def self.months_for(contract)
-    last_month = [ LAST_MONTH, contract.moved_out_on&.beginning_of_month ].compact.min
+    last_month = [ self.last_month, contract.moved_out_on&.beginning_of_month ].compact.min
     first_month = [ FIRST_MONTH, contract.moved_in_on.beginning_of_month ].max
     months = []
     month = first_month

@@ -96,6 +96,7 @@ jobs:
         with:
           bundler-cache: true
 
+      # system spec は、ランナーに入っている Chrome をヘッドレスで使う（SELENIUM_DRIVER_URL は設定しない）
       - name: Run tests
         env:
           RAILS_ENV: test
@@ -104,4 +105,14 @@ jobs:
           # REDIS_URL: redis://localhost:6379/0
         run: |
           bin/rails db:test:prepare
+          bin/rails tailwindcss:build
           bundle exec rspec
+
+      # system spec が失敗したときのスクリーンショット（tmp/capybara）を、Actions の画面からダウンロードできるようにする
+      - name: Keep screenshots from failed system specs
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots
+          path: tmp/capybara
+          if-no-files-found: ignore
