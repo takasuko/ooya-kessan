@@ -83,8 +83,8 @@
               <th scope="col" class="<%= th_class %>">賃借人の住所・氏名</th>
               <th scope="col" class="<%= th_class %> text-right">貸付面積（㎡）</th>
               <th scope="col" class="<%= th_class %>">賃貸契約期間</th>
-              <th scope="col" class="<%= th_class %> text-right">賃貸料（年額）</th>
               <th scope="col" class="<%= th_class %> text-right">賃貸料（月額）</th>
+              <th scope="col" class="<%= th_class %> text-right">賃貸料（年額）</th>
               <th scope="col" class="<%= th_class %> text-right">礼金・権利金・更新料</th>
               <th scope="col" class="<%= th_class %> text-right">名義書換料その他</th>
               <th scope="col" class="<%= th_class %> text-right">保証金・敷金（期末残高）</th>
@@ -103,8 +103,8 @@
                 </td>
                 <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_area(contract.room.area) %></td>
                 <td class="<%= td_class %> whitespace-nowrap"><%= contract_period(contract) %></td>
-                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.annual_rent) %></td>
                 <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.monthly_rent) %></td>
+                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.annual_rent) %></td>
                 <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.key_money) %></td>
                 <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.other_income) %></td>
                 <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.deposit_balance) %></td>
@@ -114,9 +114,9 @@
           <tfoot class="bg-brand-light font-bold text-gray-900">
             <tr id="income_breakdown_total">
               <th scope="row" class="px-2.5 py-2 text-left">計</th>
-              <td class="px-2.5 py-2" colspan="5"></td>
+              <%# 月額は足しても意味がないので、合計の行では空欄にする %>
+              <td class="px-2.5 py-2" colspan="6"></td>
               <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.annual_rent) %></td>
-              <td class="px-2.5 py-2"></td>
               <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.key_money) %></td>
               <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.other_income) %></td>
               <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.deposit_balance) %></td>

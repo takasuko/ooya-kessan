@@ -68,6 +68,13 @@ RSpec.describe "④ 収入の内訳", type: :request do
           expect(body).to include(%(id="income_breakdown_total"))
         end
 
+        it "賃貸料は 月額 → 年額 の順に並ぶ" do
+          get income_breakdown_path(year: 2025)
+          # 上の合計カードにも「賃貸料（年額）の合計」があるので、表の中だけで比べる
+          table = response.body[response.body.index(%(id="income_breakdown_table"))..]
+          expect(table.index("賃貸料（月額）")).to be < table.index("賃貸料（年額）")
+        end
+
         it "契約期間の「至」が空なら「自」だけを表示する" do
           contract.update!(ends_on: nil)
 
