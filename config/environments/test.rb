@@ -50,4 +50,14 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Bullet：N+1 があればエラーにして、テストを失敗させる。
+  # 不要な includes（unused eager loading）と counter cache の検出はオフにする
+  config.after_initialize do
+    Bullet.enable = true
+    Bullet.raise = true
+    Bullet.n_plus_one_query_enable = true
+    Bullet.unused_eager_loading_enable = false
+    Bullet.counter_cache_enable = false
+  end
 end

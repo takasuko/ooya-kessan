@@ -8,7 +8,7 @@
 # - 名義書換料その他      ：その年に計上したその他の収入 + その年に償却した敷金
 # - 保証金・敷金（期末残高）：その年の 12/31 までの 受領 − 返還 − 償却
 #
-# SQL は契約（部屋・敷金の動きと一緒に）と、その年の月次入力の 2 種類だけ。
+# SQL は契約（部屋・物件・敷金の動きと一緒に）と、その年の月次入力の 2 種類だけ。
 # 契約が何件あっても SQL の数は増えない（N+1 にならない）
 class IncomeBreakdown
   # 1 行分（1 契約）の集計結果
@@ -98,7 +98,8 @@ class IncomeBreakdown
 
   # 自分の物件の契約（部屋番号の順）。敷金残高を Ruby で計算するので、敷金の動きもまとめて読み込む
   def contracts
-    @contracts ||= property.contracts.sorted.includes(:room, :deposit_movements).to_a
+    # 住所が空の契約は物件の所在地を表示する（Contract#display_address）ので、物件も一緒に読み込む
+    @contracts ||= property.contracts.sorted.includes({ room: :property }, :deposit_movements).to_a
   end
 
   private
