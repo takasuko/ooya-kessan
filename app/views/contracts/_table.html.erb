@@ -1,4 +1,5 @@
-<%# 入居者の表（Figma ⑥ の列）。使い方: render "table", contracts: @current_contracts, empty_message: "…" %>
+<%# 入居者の表（Figma ⑥ の列）。
+    使い方: render "table", contracts: @current_contracts, balance_date: @balance_date, empty_message: "…" %>
 <% th_class = "border border-gray-300 px-3 py-2 font-bold" %>
 <% td_class = "border border-gray-300 px-3 py-2" %>
 
@@ -11,7 +12,7 @@
         <th class="<%= th_class %>"><%= Contract.human_attribute_name(:moved_in_on) %></th>
         <th class="<%= th_class %>"><%= Contract.human_attribute_name(:moved_out_on) %></th>
         <th class="text-right <%= th_class %>">月額</th>
-        <th class="text-right <%= th_class %>">敷金残高</th>
+        <th class="text-right <%= th_class %>">敷金残高（<%= balance_date.year %>年末）</th>
       </tr>
     </thead>
     <tbody>
@@ -26,8 +27,8 @@
           <td class="<%= td_class %>"><%= slash_date(contract.moved_in_on) %></td>
           <td class="<%= td_class %>"><%= slash_date(contract.moved_out_on) %></td>
           <td class="text-right <%= td_class %>"><%= number_with_delimiter(contract.monthly_total) %></td>
-          <%# 敷金残高は、敷金の動き（まとめ D）を作るときに表示する %>
-          <td class="text-right text-gray-400 <%= td_class %>">—</td>
+          <%# 一覧で includes(:deposit_movements) しているので、行ごとに SQL は走らない %>
+          <td class="text-right <%= td_class %>"><%= number_with_delimiter(contract.deposit_balance_on(balance_date)) %></td>
         </tr>
       <% end %>
       <% if contracts.empty? %>

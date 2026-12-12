@@ -1,0 +1,134 @@
+<%# ⑤ 月次入力。管理会社の月次収支報告書「収入の部」を、1 か月分まとめて入力する %>
+<% report = @monthly_report %>
+<% month = report.month %>
+<% content_for :title, "月次入力 #{japanese_month(month)}分 | 大家さんの決算メーカー" %>
+<% secondary_button = "rounded-md border border-brand bg-white px-4 py-2 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+<% th_class = "border-b border-gray-300 px-2 py-2 font-bold whitespace-nowrap" %>
+<% td_class = "border-b border-gray-200 px-2 py-2" %>
+
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <h1 class="text-xl font-bold text-gray-900">月次入力：<%= japanese_month(month) %>分</h1>
+  <div class="flex gap-3">
+    <%= link_to "← 前月", monthly_report_path(month: MonthlyReport.format_month(month.prev_month)), class: secondary_button %>
+    <%= link_to "翌月 →", monthly_report_path(month: MonthlyReport.format_month(month.next_month)), class: secondary_button %>
+  </div>
+</div>
+
+<%# その年の 1〜12 月。登録済みの月には ✓ が付く %>
+<nav class="mt-4 flex flex-wrap gap-2" aria-label="<%= month.year %>年の月">
+  <% (1..12).each do |number| %>
+    <% chip_month = Date.new(month.year, number, 1) %>
+    <%= month_chip(chip_month, current: chip_month == month, registered: @registered_months.include?(chip_month)) %>
+  <% end %>
+</nav>
+
+<p class="mt-4">
+  <% if report.registered? %>
+    <span id="monthly_report_status" class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">登録済み：保存した内容を表示しています</span>
+  <% else %>
+    <span id="monthly_report_status" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">未登録：前月の内容を初期値として表示しています</span>
+  <% end %>
+</p>
+
+<%# エラー。どの行（部屋・賃借人）のどの欄かがわかるように並べる %>
+<% invalid_rows = report.rows.select { |row| row.errors.any? } %>
+<% if report.errors.any? || invalid_rows.any? %>
+  <div id="error_explanation" class="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <p class="font-bold">保存できませんでした。赤い枠の欄を直してください。</p>
+    <ul class="mt-1 list-disc space-y-1 pl-5">
+      <% report.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+      <% invalid_rows.each do |row| %>
+        <% row.errors.full_messages.each do |message| %>
+          <li><%= row.contract.room.number %> <%= row.contract.tenant_name %>：<%= message %></li>
+        <% end %>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<% if report.rows.empty? %>
+  <p class="mt-5 rounded border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500">
+    <%= japanese_month(month) %>に入居していた入居者はいません。
+    <%= link_to "入居者", contracts_path, class: "text-brand underline hover:text-brand-dark" %>の画面で、入居日・退去日を確認してください。
+  </p>
+<% else %>
+  <%= form_with url: monthly_report_path(month: report.month_param), method: :patch, scope: :monthly_report,
+        data: { controller: "monthly-report", action: "input->monthly-report#recalculate" } do |form| %>
+    <div class="mt-5 overflow-x-auto rounded border border-gray-300">
+      <table class="w-full min-w-[60rem] border-collapse text-sm">
+        <thead class="bg-gray-100 text-left text-xs text-gray-700">
+          <tr>
+            <th class="<%= th_class %>">部屋</th>
+            <th class="<%= th_class %>">賃借人</th>
+            <% MonthlyReportsHelper::MONTHLY_REPORT_COLUMNS.each_value do |label| %>
+              <th class="<%= th_class %>"><%= label %></th>
+            <% end %>
+            <th class="<%= th_class %>">計上年月</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% report.rows.each do |row| %>
+            <% contract = row.contract %>
+            <tr id="<%= dom_id(contract, :monthly_report) %>" class="<%= 'bg-red-50/40' if row.errors.any? %>">
+              <td class="<%= td_class %>"><%= contract.room.number %></td>
+              <td class="<%= td_class %>">
+                <%= link_to contract.tenant_name, contract_path(contract), class: "text-gray-900 hover:underline" %>
+                <% if row.moved_in_this_month? %>
+                  <span class="ml-1 whitespace-nowrap rounded-full bg-brand-light px-2 py-0.5 text-xs font-bold text-brand">入居</span>
+                <% end %>
+                <% if row.moved_out_this_month? %>
+                  <span class="ml-1 whitespace-nowrap rounded-full bg-gray-200 px-2 py-0.5 text-xs font-bold text-gray-700">退去</span>
+                <% end %>
+              </td>
+              <% MonthlyReportsHelper::MONTHLY_REPORT_COLUMNS.each_key do |attribute| %>
+                <td class="<%= td_class %>"><%= monthly_amount_field(row, attribute) %></td>
+              <% end %>
+              <td class="<%= td_class %>">
+                <% posting_invalid = row.errors.include?(:posting_month) %>
+                <%= month_field_tag "monthly_report[rows][#{contract.id}][posting_month]", row.posting_month_value,
+                      id: "monthly_report_#{contract.id}_posting_month", required: true,
+                      aria: { label: "#{contract.room.number} 計上年月", invalid: posting_invalid },
+                      class: "w-36 rounded border #{posting_invalid ? 'border-red-500 bg-red-50' : 'border-gray-300'} px-2 py-1.5 text-sm focus:border-brand focus:outline-none" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot class="bg-brand-light text-sm font-bold">
+          <tr>
+            <td class="px-2 py-2"></td>
+            <td class="px-2 py-2">入力した合計</td>
+            <% MonthlyReportsHelper::MONTHLY_REPORT_COLUMNS.each_key do |attribute| %>
+              <td class="px-2 py-2 text-right" data-monthly-report-target="columnTotal" data-column="<%= attribute %>">
+                <%= number_with_delimiter(report.column_total(attribute)) %>
+              </td>
+            <% end %>
+            <td class="px-2 py-2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-gray-600">
+      金額は円単位の整数で入力します（空欄は 0）。敷金は、入居者の詳細の「敷金の動き」に受領（対象月の 1 日付）として記録します。<br>
+      計上年月（初期値は報告書の対象月）：各行の右端で変更できます。年をまたぐ前受けなどのときに直してください。
+    </p>
+
+    <div class="mt-5 flex flex-col gap-4 rounded border border-gray-300 p-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <%# 照合用の欄は保存しない（name を付けない） %>
+          <label for="monthly_report_report_total" class="block text-xs text-gray-600">報告書の収入合計（照合用）</label>
+          <input type="number" id="monthly_report_report_total" min="0" step="1" inputmode="numeric"
+                 data-monthly-report-target="reportTotal" placeholder="例：<%= report.total %>"
+                 class="mt-1 w-48 rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none">
+        </div>
+        <p class="pb-2 text-xs text-gray-600">
+          入力した合計（敷金を含む）：<span class="font-bold text-gray-900" data-monthly-report-target="grandTotal"><%= number_with_delimiter(report.total) %></span> 円
+        </p>
+        <span class="mb-2 hidden rounded-full px-3 py-1 text-xs font-bold" data-monthly-report-target="matchStatus" aria-live="polite"></span>
+      </div>
+      <%= form.submit "この内容で登録", class: "cursor-pointer rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark" %>
+    </div>
+  <% end %>
+<% end %>

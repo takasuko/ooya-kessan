@@ -5,6 +5,8 @@ ja:
       property: 物件
       room: 部屋
       contract: 入居者
+      monthly_entry: 月次入力
+      deposit_movement: 敷金の動き
     attributes:
       user:
         email_address: メールアドレス
@@ -28,6 +30,21 @@ ja:
         moved_out_on: 退去日
         monthly_rent: 月額賃料
         common_fee: 共益費
+      monthly_entry:
+        contract: 入居者
+        target_month: 対象月
+        posting_month: 計上年月
+        rent: 賃料
+        common_fee: 共益費
+        parking_fee: 駐車料
+        key_money: 礼金・更新料
+        other_income: その他
+      deposit_movement:
+        contract: 入居者
+        kind: 種類
+        amount: 金額
+        occurred_on: 日付
+        memo: メモ
     errors:
       messages:
         # Contract の日付の前後チェックで使う（例：退去日は入居日以降の日付にしてください）
@@ -47,3 +64,8 @@ ja:
       usage:
         residential: 住宅用
         non_residential: 住宅用以外
+    deposit_movement:
+      kind:
+        received: 受領
+        refunded: 返還
+        forfeited: 償却（返還不要）

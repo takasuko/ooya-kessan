@@ -73,6 +73,8 @@ RSpec.configure do |config|
 
   # request spec でログインするためのヘルパー（spec/support/authentication_helpers.rb）
   config.include AuthenticationHelpers, type: :request
+  # travel_to で「今日」を固定するため（月次入力の初期月・敷金残高の年を確かめる）
+  config.include ActiveSupport::Testing::TimeHelpers
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
 end
