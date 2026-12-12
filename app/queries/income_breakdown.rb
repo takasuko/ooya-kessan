@@ -2,13 +2,13 @@
 # 契約（入居者）ごとに 1 行を作る。同じ部屋で入居者が入れ替わった年は、その部屋が 2 行になる。
 #
 # - 賃貸料（年額）        ：その年に計上した（posting_month がその年の）賃料 + 共益費 + 駐車料
-# - 賃貸料（月額）        ：その年に計上した最後の月次入力の 賃料 + 共益費 + 駐車料。
-#                           その年に月次入力がなければ、契約の 月額賃料 + 共益費
+# - 賃貸料（月額）        ：契約の 月額賃料 + 共益費 + その年に計上した最後の月次入力の駐車料
+#                           （日割りが月額に出ないようにする）。その年に月次入力がなければ駐車料は 0
 # - 礼金・権利金・更新料  ：その年に計上した礼金・更新料
 # - 名義書換料その他      ：その年に計上したその他の収入 + その年に償却した敷金
 # - 保証金・敷金（期末残高）：その年の 12/31 までの 受領 − 返還 − 償却
 #
-# SQL は契約（部屋・敷金の動きと一緒に）と、その年の月次入力の 2 種類だけ。
+# SQL は契約（部屋・物件・敷金の動きと一緒に）と、その年の月次入力の 2 種類だけ。
 # 契約が何件あっても SQL の数は増えない（N+1 にならない）
 class IncomeBreakdown
   # 1 行分（1 契約）の集計結果
@@ -98,7 +98,8 @@ class IncomeBreakdown
 
   # 自分の物件の契約（部屋番号の順）。敷金残高を Ruby で計算するので、敷金の動きもまとめて読み込む
   def contracts
-    @contracts ||= property.contracts.sorted.includes(:room, :deposit_movements).to_a
+    # 住所が空の契約は物件の所在地を表示する（Contract#display_address）ので、物件も一緒に読み込む
+    @contracts ||= property.contracts.sorted.includes({ room: :property }, :deposit_movements).to_a
   end
 
   private
@@ -110,10 +111,11 @@ class IncomeBreakdown
                                          .group_by(&:contract_id)
   end
 
-  # その年の最後の月次入力（計上年月の順、同じなら対象月の順に並べた最後）の金額。なければ契約の月額
+  # 契約の 月額賃料 + 共益費 に、その年の最後の月次入力（計上年月の順、同じなら対象月の順に並べた最後）の駐車料を足す。
+  # 賃料・共益費を月次入力から取らないのは、退去月・入居月の日割りの金額が月額に出ないようにするため。
+  # 駐車料は契約に持たないので月次入力から取る。その年に月次入力がなければ 0
   def monthly_rent(contract, entries)
-    last_entry = entries.last
-    last_entry ? rent_total(last_entry) : contract.monthly_total
+    contract.monthly_total + (entries.last&.parking_fee || 0)
   end
 
   # 賃貸料に入れる金額：賃料 + 共益費 + 駐車料

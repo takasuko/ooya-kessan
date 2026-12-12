@@ -49,6 +49,9 @@ group :development, :test do
   # テスト（RSpec・FactoryBot）
   gem "rspec-rails"
   gem "factory_bot_rails"
+
+  # N+1 問題の検出（development はログに出す、test は N+1 があれば失敗させる）
+  gem "bullet"
 end
 
 group :development do

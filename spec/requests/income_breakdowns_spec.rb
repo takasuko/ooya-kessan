@@ -63,7 +63,7 @@ RSpec.describe "④ 収入の内訳", type: :request do
           expect(body).to include("アパート", "住宅用", "東京都架空区見本町1-2-3 101", "見本 花子", "20.28")
           expect(body).to include("自R6.3 至R8.2")
           expect(body).to include("693,000")   # 年額：63,000 × 11 か月
-          expect(body).to include("63,000")    # 月額：最後の月次入力の 賃料 + 共益費 + 駐車料
+          expect(body).to include("63,000")    # 月額：契約の 賃料 + 共益費 + 最後の月次入力の駐車料
           expect(body).to include("110,000")   # 期末残高
           expect(body).to include(%(id="income_breakdown_total"))
         end

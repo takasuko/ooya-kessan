@@ -93,15 +93,27 @@ RSpec.describe IncomeBreakdown do
     end
 
     describe "賃貸料（月額）" do
-      it "その年に計上した最後の月次入力の 賃料 + 共益費 + 駐車料" do
-        expect(row_for(tenant101).monthly_rent).to eq 63_000
+      it "契約の 月額賃料 + 共益費 + その年の最後の月次入力の駐車料" do
+        expect(row_for(tenant101).monthly_rent).to eq 55_000 + 3_000 + 5_000
       end
 
-      it "最後の月が日割りなら、その金額になる（年額と同じ範囲の金額にそろえる）" do
-        expect(row_for(old_tenant103).monthly_rent).to eq 29_000
+      it "月の途中で退去した契約は、最後の月が日割りでも、契約の月額になる" do
+        # 退去月（6 月）の月次入力は 27,500 + 1,500 = 29,000 の日割り
+        expect(row_for(old_tenant103).monthly_rent).to eq 55_000 + 3_000
       end
 
-      it "その年に月次入力がない契約は、契約の 月額賃料 + 共益費" do
+      it "月の途中で入居した契約も、入居月の日割りではなく契約の月額になる" do
+        expect(row_for(new_tenant103).monthly_rent).to eq 55_000 + 3_000
+      end
+
+      it "駐車料は、その年の最後の月次入力の金額を使う" do
+        tenant101.monthly_entries.find_by(target_month: Date.new(2025, 11, 1)).update!(parking_fee: 6_000)
+
+        # 12 月分は翌年 1 月の計上なので、2025 年の最後は 11 月分
+        expect(row_for(tenant101).monthly_rent).to eq 55_000 + 3_000 + 6_000
+      end
+
+      it "その年に月次入力がない契約は、契約の 月額賃料 + 共益費（駐車料は 0）" do
         tenant = create(:contract, room: create(:room, property: property, number: "201"),
                                    moved_in_on: Date.new(2025, 12, 1), monthly_rent: 50_000, common_fee: 2_000)
         create(:deposit_movement, contract: tenant, amount: 50_000, occurred_on: Date.new(2025, 12, 1))
