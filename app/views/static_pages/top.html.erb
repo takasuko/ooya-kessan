@@ -6,10 +6,9 @@
     管理会社に物件を任せている会社員大家のための、青色申告決算書（不動産所得用）の作成支援アプリです。
   </p>
 
-  <%# リンク先は仮。認証機能の issue で差し替える %>
   <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-    <%= link_to "新規登録（無料）", "#", class: "rounded-md bg-brand px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-dark" %>
-    <%= link_to "ログイン", "#", class: "rounded-md border border-brand bg-white px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+    <%= link_to "新規登録（無料）", new_registration_path, class: "rounded-md bg-brand px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-dark" %>
+    <%= link_to "ログイン", new_session_path, class: "rounded-md border border-brand bg-white px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
   </div>
 </section>
 

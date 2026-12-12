@@ -1,0 +1,13 @@
+class User < ApplicationRecord
+  has_secure_password
+  has_many :sessions, dependent: :destroy
+
+  # 前後の空白を除き、小文字にそろえてから保存・検索する
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  validates :email_address, presence: true,
+                            uniqueness: true,
+                            format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+  # 必須チェックと確認用との一致は has_secure_password が行う
+  validates :password, length: { minimum: 8 }, allow_nil: true
+end
