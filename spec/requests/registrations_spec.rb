@@ -7,6 +7,12 @@ RSpec.describe "ユーザー登録", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("ユーザー登録")
     end
+
+    it "ログイン済みなら、ホームへ移動する" do
+      sign_in_as(create(:user))
+      get new_registration_path
+      expect(response).to redirect_to(home_path)
+    end
   end
 
   describe "POST /registration" do

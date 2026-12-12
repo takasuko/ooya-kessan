@@ -10,6 +10,12 @@ Rails.application.routes.draw do
   # 仮のホーム（④ 収入の内訳を作るときに差し替える）
   get "home", to: "home#index"
 
+  # ⑨ 物件・部屋の設定。MVP では 1 ユーザー 1 物件なので、単数形の resource にする（/property）
+  # 部屋の削除は、入居者（契約）とつながるため今は作らない
+  resource :property, only: %i[ show new create edit update ] do
+    resources :rooms, only: %i[ new create edit update ]
+  end
+
   # 利用規約・プライバシーポリシー
   get "terms", to: "static_pages#terms"
 
