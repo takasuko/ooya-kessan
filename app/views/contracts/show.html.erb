@@ -1,0 +1,25 @@
+<%# 保存に失敗して画面を出し直すときも、見出しは保存済みの氏名を使う %>
+<% tenant_name = @contract.tenant_name_in_database %>
+<% content_for :title, "#{tenant_name} さんの契約 | 大家さんの決算メーカー" %>
+
+<%= link_to "← 入居者一覧に戻る", contracts_path, class: "text-sm text-brand underline hover:text-brand-dark" %>
+
+<h1 class="mt-4 text-xl font-bold text-gray-900"><%= tenant_name %> さんの契約</h1>
+<p class="mt-2 text-sm text-gray-600">
+  <% if (saved_address = @contract.tenant_address_in_database).present? %>
+    <%= Contract.human_attribute_name(:tenant_address) %>：<%= saved_address %>
+  <% else %>
+    <%= Contract.human_attribute_name(:tenant_address) %>：<%= @property.address %>（物件の所在地）
+  <% end %>
+</p>
+
+<%# ⑦ は詳細と編集が 1 画面。入力欄に今の値が入っていて、そのまま保存できる %>
+<%= render "form", contract: @contract, rooms: @rooms, submit_label: "契約を保存" %>
+
+<%# 敷金の動き（受領・返還・償却）と年末の残高は、まとめ D（#25・#26）で作る。今は場所だけ確保する %>
+<section id="deposit_movements" class="mt-8">
+  <h2 class="text-base font-bold text-gray-900">敷金の動き</h2>
+  <p class="mt-3 rounded border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500">
+    敷金の受領・返還・償却の記録と年末の残高は、今後この場所に表示します。
+  </p>
+</section>

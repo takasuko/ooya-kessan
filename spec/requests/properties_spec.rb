@@ -69,6 +69,19 @@ RSpec.describe "物件", type: :request do
       expect(response.body).to include("住宅用")
     end
 
+    it "「現在の入居者」列に入居中の氏名を表示し、退去済みは表示しない。入居者がいない部屋は空室" do
+      room = create(:room, property: property, number: "101")
+      create(:contract, :moved_out, room: room, tenant_name: "見本 退去")
+      create(:contract, room: room, tenant_name: "見本 一郎")
+      create(:room, property: property, number: "102")
+
+      get property_path
+      expect(response.body).to include("現在の入居者")
+      expect(response.body).to include("見本 一郎")
+      expect(response.body).not_to include("見本 退去")
+      expect(response.body).to include("空室")
+    end
+
     it "登録画面を開くと、物件・部屋の画面へ戻る" do
       get new_property_path
       expect(response).to redirect_to(property_path)

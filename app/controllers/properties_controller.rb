@@ -5,7 +5,8 @@ class PropertiesController < ApplicationController
   before_action :set_property, only: %i[ show edit update ]
 
   def show
-    @rooms = @property.sorted_rooms
+    # 「現在の入居者」列のために、契約をまとめて読み込んでおく
+    @rooms = @property.sorted_rooms.includes(:contracts)
   end
 
   def new

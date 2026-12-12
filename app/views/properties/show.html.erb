@@ -18,7 +18,7 @@
   </div>
 </dl>
 
-<%# 部屋の一覧。「現在の入居者」列は、入居者（契約）の画面を作るときに追加する %>
+<%# 部屋の一覧 %>
 <div class="mt-6 overflow-x-auto">
   <table class="w-full min-w-[32rem] border-collapse border border-gray-300 text-sm">
     <thead class="bg-gray-100 text-left text-xs text-gray-700">
@@ -26,6 +26,7 @@
         <th class="border border-gray-300 px-3 py-2 font-bold"><%= Room.human_attribute_name(:number) %></th>
         <th class="border border-gray-300 px-3 py-2 font-bold"><%= Room.human_attribute_name(:area) %></th>
         <th class="border border-gray-300 px-3 py-2 font-bold"><%= Room.human_attribute_name(:usage) %></th>
+        <th class="border border-gray-300 px-3 py-2 font-bold">現在の入居者</th>
         <th class="w-20 border border-gray-300 px-3 py-2"><span class="sr-only">操作</span></th>
       </tr>
     </thead>
@@ -35,6 +36,17 @@
           <td class="border border-gray-300 px-3 py-2"><%= room.number %></td>
           <td class="border border-gray-300 px-3 py-2"><%= room.area.present? ? number_with_precision(room.area, precision: 2) : "—" %></td>
           <td class="border border-gray-300 px-3 py-2"><%= room.human_enum(:usage) %></td>
+          <td class="border border-gray-300 px-3 py-2">
+            <%# 入居中の契約の氏名。入れ替わりの時期は 2 人になることがある %>
+            <% current_contracts = room.current_contracts %>
+            <% if current_contracts.any? %>
+              <% current_contracts.each_with_index do |contract, index| %>
+                <%= "、" if index.positive? %><%= link_to contract.tenant_name, contract_path(contract), class: "text-brand underline hover:text-brand-dark" %>
+              <% end %>
+            <% else %>
+              <span class="text-gray-500">空室</span>
+            <% end %>
+          </td>
           <td class="border border-gray-300 px-3 py-2 text-center">
             <%= link_to "編集", edit_property_room_path(room), class: "text-brand underline hover:text-brand-dark" %>
           </td>
@@ -42,7 +54,7 @@
       <% end %>
       <% if @rooms.empty? %>
         <tr>
-          <td colspan="4" class="border border-gray-300 px-3 py-6 text-center text-gray-500">まだ部屋がありません。「部屋を追加」から登録してください。</td>
+          <td colspan="5"class="border border-gray-300 px-3 py-6 text-center text-gray-500">まだ部屋がありません。「部屋を追加」から登録してください。</td>
         </tr>
       <% end %>
     </tbody>

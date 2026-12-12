@@ -1,0 +1,73 @@
+<%# 入居者（契約）の登録・編集フォーム（Figma ⑦⑧ の 4 列 × 2 行。住所は Figma にないので 3 行目に追加）
+    使い方: render "form", contract: @contract, rooms: @rooms, submit_label: "登録する" %>
+<% input_class = "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
+
+<%= render "shared/error_messages", record: contract %>
+
+<%= form_with model: contract, class: "mt-5" do |form| %>
+  <div class="grid grid-cols-1 gap-4 sm:max-w-4xl sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <%= form.label :room_id, Contract.human_attribute_name(:room), class: "block text-xs text-gray-600" %>
+      <%# 自分の物件の部屋だけを選択肢にする %>
+      <%= form.collection_select :room_id, rooms, :id, :number, { include_blank: "選択してください" },
+            required: true, class: "#{input_class} bg-white" %>
+    </div>
+
+    <div>
+      <%= form.label :tenant_name, class: "block text-xs text-gray-600" %>
+      <%= form.text_field :tenant_name, required: true, maxlength: 100, placeholder: "例：山田 太郎", class: input_class %>
+    </div>
+
+    <div>
+      <%= form.label :starts_on, class: "block text-xs text-gray-600" %>
+      <%= form.date_field :starts_on, class: input_class %>
+    </div>
+
+    <div>
+      <%= form.label :ends_on, class: "block text-xs text-gray-600" %>
+      <%= form.date_field :ends_on, class: input_class %>
+    </div>
+
+    <div>
+      <%= form.label :moved_in_on, class: "block text-xs text-gray-600" %>
+      <%= form.date_field :moved_in_on, required: true, class: input_class %>
+    </div>
+
+    <div>
+      <%= form.label :moved_out_on, class: "block text-xs text-gray-600" %>
+      <%= form.date_field :moved_out_on, class: input_class %>
+      <p class="mt-1 text-xs text-gray-500">入居中なら空欄のまま</p>
+    </div>
+
+    <div>
+      <%= form.label :monthly_rent, class: "block text-xs text-gray-600" %>
+      <%= form.number_field :monthly_rent, required: true, min: 0, step: 1, max: Contract::MAX_AMOUNT - 1,
+            placeholder: "例：55000", class: input_class %>
+    </div>
+
+    <div>
+      <%= form.label :common_fee, class: "block text-xs text-gray-600" %>
+      <%= form.number_field :common_fee, required: true, min: 0, step: 1, max: Contract::MAX_AMOUNT - 1,
+            placeholder: "例：3000", class: input_class %>
+    </div>
+
+    <div class="sm:col-span-2 lg:col-span-4">
+      <%= form.label :tenant_address, class: "block text-xs text-gray-600" %>
+      <%= form.text_field :tenant_address, maxlength: 255, class: input_class %>
+      <p class="mt-1 text-xs text-gray-500">空欄なら物件の所在地（<%= @property.address %>）を使います</p>
+    </div>
+  </div>
+
+  <% if contract.new_record? %>
+    <p class="mt-5 text-sm text-gray-600">
+      敷金は、受け取った月の月次入力に入力します。アプリを使う前に受け取った分は、登録後の詳細画面で記録できます。
+    </p>
+  <% end %>
+
+  <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+    <%= form.submit submit_label, class: "cursor-pointer rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark" %>
+    <% if contract.new_record? %>
+      <%= link_to "キャンセル", contracts_path, class: "rounded-md border border-brand bg-white px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+    <% end %>
+  </div>
+<% end %>
