@@ -1,0 +1,13 @@
+<% content_for :title, "入居者を追加 | 大家さんの決算メーカー" %>
+
+<%= link_to "← 入居者一覧に戻る", contracts_path, class: "text-sm text-brand underline hover:text-brand-dark" %>
+
+<h1 class="mt-4 text-xl font-bold text-gray-900">入居者を追加</h1>
+
+<% if @rooms.empty? %>
+  <p class="mt-5 text-sm text-gray-600">
+    まだ部屋がありません。先に<%= link_to "物件・部屋", property_path, class: "text-brand underline hover:text-brand-dark" %>の画面で部屋を追加してください。
+  </p>
+<% else %>
+  <%= render "form", contract: @contract, rooms: @rooms, submit_label: "登録する" %>
+<% end %>

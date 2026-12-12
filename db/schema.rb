@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_144228) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_151138) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "contracts", force: :cascade do |t|
+    t.bigint "room_id", null: false
+    t.string "tenant_name", null: false
+    t.string "tenant_address"
+    t.date "starts_on"
+    t.date "ends_on"
+    t.date "moved_in_on", null: false
+    t.date "moved_out_on"
+    t.integer "monthly_rent", default: 0, null: false
+    t.integer "common_fee", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_id"], name: "index_contracts_on_room_id"
+  end
 
   create_table "properties", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -52,6 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_144228) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "contracts", "rooms"
   add_foreign_key "properties", "users"
   add_foreign_key "rooms", "properties"
   add_foreign_key "sessions", "users"

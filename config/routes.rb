@@ -16,6 +16,11 @@ Rails.application.routes.draw do
     resources :rooms, only: %i[ new create edit update ]
   end
 
+  # ⑥ 入居者一覧・⑦ 詳細・編集（1 画面）・⑧ 新規登録
+  # ⑦ は詳細画面のフォームで直接更新するので edit は作らない。
+  # 削除は、月次入力とつながるため今は作らない
+  resources :contracts, only: %i[ index show new create update ]
+
   # 利用規約・プライバシーポリシー
   get "terms", to: "static_pages#terms"
 

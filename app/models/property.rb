@@ -1,6 +1,8 @@
 class Property < ApplicationRecord
   belongs_to :user
   has_many :rooms, dependent: :destroy
+  # 自分の物件の契約だけを取る入口（他のユーザーの契約は、ここからは辿れない）
+  has_many :contracts, through: :rooms
 
   # 青色申告決算書の「貸家等の別」。日本語の表示名は config/locales/ja.yml の enums にある
   enum :category, {

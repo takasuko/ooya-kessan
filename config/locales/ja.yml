@@ -4,6 +4,7 @@ ja:
       user: ユーザー
       property: 物件
       room: 部屋
+      contract: 入居者
     attributes:
       user:
         email_address: メールアドレス
@@ -17,6 +18,20 @@ ja:
         number: 部屋番号
         area: 貸付面積（㎡）
         usage: 用途
+      contract:
+        room: 部屋
+        tenant_name: 賃借人の氏名
+        tenant_address: 賃借人の住所
+        starts_on: 契約期間（自）
+        ends_on: 契約期間（至）
+        moved_in_on: 入居日
+        moved_out_on: 退去日
+        monthly_rent: 月額賃料
+        common_fee: 共益費
+    errors:
+      messages:
+        # Contract の日付の前後チェックで使う（例：退去日は入居日以降の日付にしてください）
+        on_or_after: は%{date}以降の日付にしてください
 
   # enum の日本語の表示名（ApplicationRecord.human_enum_name で使う）
   enums:
