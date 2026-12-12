@@ -13,14 +13,14 @@ RSpec.describe "ログイン・ログアウト", type: :request do
     it "ログイン済みなら、ホームへ移動する" do
       sign_in_as(user)
       get new_session_path
-      expect(response).to redirect_to(home_path)
+      expect(response).to redirect_to(income_breakdown_path)
     end
   end
 
   describe "POST /session" do
     it "正しいメールアドレスとパスワードでログインでき、ホームへ移動する" do
       sign_in_as(user)
-      expect(response).to redirect_to(home_url)
+      expect(response).to redirect_to(income_breakdown_url)
 
       follow_redirect!
       expect(response.body).to include("ログインしました。")
@@ -46,22 +46,22 @@ RSpec.describe "ログイン・ログアウト", type: :request do
       follow_redirect!
       expect(response.body).to include("ログアウトしました。")
 
-      get home_path
+      get income_breakdown_path
       expect(response).to redirect_to(new_session_path)
     end
   end
 
   describe "ログインが必要な画面" do
     it "未ログインでホームを開くと、ログイン画面へ移動する" do
-      get home_path
+      get income_breakdown_path
       expect(response).to redirect_to(new_session_path)
     end
 
     it "ログイン済みならホームを開ける" do
       sign_in_as(user)
-      get home_path
+      get income_breakdown_path
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("準備中")
+      expect(response.body).to include("不動産所得の収入の内訳")
     end
   end
 end

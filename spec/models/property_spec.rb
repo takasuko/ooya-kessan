@@ -18,6 +18,16 @@ RSpec.describe Property, type: :model do
       expect(property.errors[:address]).to include("を入力してください")
     end
 
+    it "物件名は 100 文字まで有効、101 文字以上だと無効" do
+      expect(build(:property, name: "あ" * 100)).to be_valid
+      expect(build(:property, name: "あ" * 101)).to be_invalid
+    end
+
+    it "所在地は 255 文字まで有効、256 文字以上だと無効" do
+      expect(build(:property, address: "あ" * 255)).to be_valid
+      expect(build(:property, address: "あ" * 256)).to be_invalid
+    end
+
     it "貸家等の別が空だと無効" do
       property = build(:property, category: nil)
       expect(property).to be_invalid

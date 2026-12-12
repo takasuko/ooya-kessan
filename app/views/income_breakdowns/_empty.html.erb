@@ -1,0 +1,7 @@
+<%# データがまだないときの案内。message：案内の文、link_label・link_path：次に開く画面 %>
+<div id="income_breakdown_empty" class="mt-5 rounded-lg border border-dashed border-gray-300 bg-white px-6 py-8 text-center">
+  <p class="text-sm text-gray-700"><%= message %></p>
+  <p class="mt-1 text-xs text-gray-500">物件・部屋 → 入居者 → 月次入力 の順に登録すると、ここに収入の内訳が表示されます。</p>
+  <%= link_to link_label, link_path,
+        class: "mt-4 inline-block rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark" %>
+</div>

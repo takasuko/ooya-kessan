@@ -13,7 +13,7 @@ RSpec.describe "静的ページ", type: :request do
       sign_in_as(create(:user))
 
       get root_path
-      expect(response).to redirect_to(home_path)
+      expect(response).to redirect_to(income_breakdown_path)
     end
   end
 

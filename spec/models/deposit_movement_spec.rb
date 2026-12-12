@@ -16,6 +16,14 @@ RSpec.describe DepositMovement, type: :model do
       expect(build(:deposit_movement, amount: Contract::MAX_AMOUNT)).to be_invalid
     end
 
+    it "金額がマイナスだと無効" do
+      expect(build(:deposit_movement, amount: -1)).to be_invalid
+    end
+
+    it "金額が小数だと無効" do
+      expect(build(:deposit_movement, amount: 1.5)).to be_invalid
+    end
+
     it "日付が空だと無効" do
       movement = build(:deposit_movement, occurred_on: nil)
       expect(movement).to be_invalid

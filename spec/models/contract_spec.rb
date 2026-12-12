@@ -34,6 +34,19 @@ RSpec.describe Contract, type: :model do
       end
     end
 
+    describe "tenant_address" do
+      it "空でも有効（空白だけなら nil にそろえる）" do
+        contract = build(:contract, tenant_address: "  ")
+        expect(contract).to be_valid
+        expect(contract.tenant_address).to be_nil
+      end
+
+      it "255 文字まで有効、256 文字以上だと無効" do
+        expect(build(:contract, tenant_address: "あ" * 255)).to be_valid
+        expect(build(:contract, tenant_address: "あ" * 256)).to be_invalid
+      end
+    end
+
     describe "契約期間" do
       it "契約期間（至）が（自）より前だと無効" do
         contract = build(:contract, starts_on: Date.new(2024, 1, 1), ends_on: Date.new(2023, 12, 31))

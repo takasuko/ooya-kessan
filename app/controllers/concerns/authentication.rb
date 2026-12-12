@@ -31,7 +31,7 @@ module Authentication
 
     # ログイン済みでログイン画面・登録画面を開いたら、ホームへ移す
     def redirect_if_authenticated
-      redirect_to home_path if authenticated?
+      redirect_to income_breakdown_path if authenticated?
     end
 
     def request_authentication
@@ -40,7 +40,7 @@ module Authentication
     end
 
     def after_authentication_url
-      session.delete(:return_to_after_authenticating) || home_url
+      session.delete(:return_to_after_authenticating) || income_breakdown_url
     end
 
     def start_new_session_for(user)
