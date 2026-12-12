@@ -3,11 +3,14 @@ class ContractsController < ApplicationController
   before_action :set_property
   before_action :set_contract, only: %i[ show update ]
   before_action :set_rooms, only: %i[ show new create update ]
+  before_action :set_deposit_movements, only: %i[ show update ]
 
   def index
-    contracts = @property.contracts.sorted.includes(:room)
+    # 敷金残高を Ruby で計算するので、敷金の動きもまとめて読み込む（N+1 を避ける）
+    contracts = @property.contracts.sorted.includes(:room, :deposit_movements)
     @current_contracts = contracts.current
     @moved_out_contracts = contracts.moved_out
+    @balance_date = DepositMovement.balance_date
   end
 
   def show
@@ -54,6 +57,12 @@ class ContractsController < ApplicationController
   # 部屋のセレクトボックスの選択肢（自分の物件の部屋だけ）
   def set_rooms
     @rooms = @property.sorted_rooms
+  end
+
+  # ⑦ の敷金の動きの一覧と、追加フォームの初期値（今日・返還）
+  def set_deposit_movements
+    @deposit_movements = @contract.deposit_movements.sorted
+    @deposit_movement = DepositMovement.new(occurred_on: Date.current, kind: :refunded)
   end
 
   # room_id はそのまま使わず、自分の物件の部屋の中から探して入れる。

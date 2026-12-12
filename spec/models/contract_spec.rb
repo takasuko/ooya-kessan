@@ -143,4 +143,67 @@ RSpec.describe Contract, type: :model do
       expect(Contract.sorted).to eq [ earlier, later, second_room ]
     end
   end
+
+  describe ".active_during" do
+    let(:month) { Date.new(2026, 11, 1) }
+
+    it "その月に 1 日でも入居していた契約を返す" do
+      living = create(:contract, moved_in_on: Date.new(2024, 1, 15), moved_out_on: nil)
+      moved_in_last_day = create(:contract, moved_in_on: Date.new(2026, 11, 30))
+      moved_out_first_day = create(:contract, moved_in_on: Date.new(2024, 1, 15), moved_out_on: Date.new(2026, 11, 1))
+      moved_out_later = create(:contract, moved_in_on: Date.new(2024, 1, 15), moved_out_on: Date.new(2027, 3, 31))
+      create(:contract, moved_in_on: Date.new(2026, 12, 1)) # 翌月に入居
+      create(:contract, moved_in_on: Date.new(2024, 1, 15), moved_out_on: Date.new(2026, 10, 31)) # 前月に退去
+
+      expect(Contract.active_during(month))
+        .to contain_exactly(living, moved_in_last_day, moved_out_first_day, moved_out_later)
+    end
+
+    it "同じ月に入居者が入れ替わった部屋は、2 件とも返す" do
+      room = create(:room)
+      before = create(:contract, room: room, moved_in_on: Date.new(2024, 1, 15), moved_out_on: Date.new(2026, 11, 10))
+      after = create(:contract, room: room, moved_in_on: Date.new(2026, 11, 20))
+
+      expect(Contract.active_during(month)).to contain_exactly(before, after)
+    end
+  end
+
+  describe "#deposit_balance_on" do
+    let(:contract) { create(:contract) }
+
+    before do
+      create(:deposit_movement, contract: contract, amount: 110_000, occurred_on: Date.new(2024, 1, 15))
+      create(:deposit_movement, :refunded, contract: contract, amount: 70_000, occurred_on: Date.new(2025, 7, 25))
+      create(:deposit_movement, :forfeited, contract: contract, amount: 40_000, occurred_on: Date.new(2025, 7, 25))
+    end
+
+    it "指定した日までの 受領 − 返還 − 償却 を返す" do
+      expect(contract.deposit_balance_on(Date.new(2024, 12, 31))).to eq 110_000
+      expect(contract.deposit_balance_on(Date.new(2025, 7, 24))).to eq 110_000
+      expect(contract.deposit_balance_on(Date.new(2025, 7, 25))).to eq 0
+    end
+
+    it "翌年に返還を記録しても、前の年末の残高は変わらない" do
+      contract2 = create(:contract)
+      create(:deposit_movement, contract: contract2, amount: 55_000, occurred_on: Date.new(2025, 3, 1))
+      create(:deposit_movement, :refunded, contract: contract2, amount: 55_000, occurred_on: Date.new(2026, 2, 10))
+
+      expect(contract2.deposit_balance_on(Date.new(2025, 12, 31))).to eq 55_000
+      expect(contract2.deposit_balance_on(Date.new(2026, 12, 31))).to eq 0
+    end
+
+    it "敷金の動きがなければ 0" do
+      expect(create(:contract).deposit_balance_on(Date.new(2026, 12, 31))).to eq 0
+    end
+
+    it "読み込み済みの敷金の動きを使い、SQL を発行しない（一覧の N+1 対策）" do
+      loaded = Contract.includes(:deposit_movements).find(contract.id)
+      queries = []
+      callback = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        loaded.deposit_balance_on(Date.new(2025, 12, 31))
+      end
+      expect(queries).to be_empty
+    end
+  end
 end

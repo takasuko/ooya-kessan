@@ -19,7 +19,13 @@ Rails.application.routes.draw do
   # ⑥ 入居者一覧・⑦ 詳細・編集（1 画面）・⑧ 新規登録
   # ⑦ は詳細画面のフォームで直接更新するので edit は作らない。
   # 削除は、月次入力とつながるため今は作らない
-  resources :contracts, only: %i[ index show new create update ]
+  resources :contracts, only: %i[ index show new create update ] do
+    # ⑦ の敷金の動き。返還・償却（アプリ利用前の受領も）の追加と、手で追加したものの削除
+    resources :deposit_movements, only: %i[ create destroy ]
+  end
+
+  # ⑤ 月次入力。月は ?month=2026-11 で指定する（1 ユーザー 1 物件なので単数形の resource）
+  resource :monthly_report, only: %i[ show update ]
 
   # 利用規約・プライバシーポリシー
   get "terms", to: "static_pages#terms"

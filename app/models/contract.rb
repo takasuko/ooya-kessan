@@ -4,6 +4,9 @@ class Contract < ApplicationRecord
   MAX_AMOUNT = 100_000_000
 
   belongs_to :room
+  # 月次入力・敷金の記録がある契約は削除できないようにする（集計が壊れるため）
+  has_many :monthly_entries, dependent: :restrict_with_error
+  has_many :deposit_movements, dependent: :restrict_with_error
 
   # 前後の空白を除いてから保存する。住所は空なら nil（未入力）にそろえる
   normalizes :tenant_name, with: ->(value) { value.strip }
@@ -23,9 +26,24 @@ class Contract < ApplicationRecord
   scope :moved_out, ->(today = Date.current) { where(moved_out_on: ...today) }
   # 部屋番号の順。同じ部屋の中では入居日の順
   scope :sorted, -> { joins(:room).order("rooms.number", :moved_in_on, :id) }
+  # その月に 1 日でも入居していた契約：入居日 ≦ 月末、かつ 退去日が空 または 退去日 ≧ 月初
+  scope :active_during, lambda { |month|
+    first_day = month.beginning_of_month
+    where(moved_in_on: ..first_day.end_of_month)
+      .and(where(moved_out_on: nil).or(where(moved_out_on: first_day..)))
+  }
 
   def current?(today = Date.current)
     moved_out_on.nil? || moved_out_on >= today
+  end
+
+  # 指定した日までの敷金残高（受領 − 返還 − 償却）。
+  # 一覧で includes(:deposit_movements) しておけば SQL を発行しないように、
+  # where や sum（SQL）ではなく、読み込み済みの敷金の動きを Ruby で足し引きする
+  def deposit_balance_on(date)
+    deposit_movements.to_a
+                     .select { |movement| movement.persisted? && movement.occurred_on <= date }
+                     .sum(&:signed_amount)
   end
 
   # 一覧の「月額」。月額賃料と共益費の合計

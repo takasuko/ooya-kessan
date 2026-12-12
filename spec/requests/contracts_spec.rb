@@ -51,6 +51,20 @@ RSpec.describe "入居者（賃貸契約）", type: :request do
         expect(body).to include("58,000")
       end
 
+      it "敷金残高の列に、残高を表示する年の年末の残高を出す" do
+        contract = create(:contract, room: room, tenant_name: "見本 一郎")
+        create(:deposit_movement, contract: contract, amount: 110_000, occurred_on: Date.new(2026, 1, 15))
+        create(:deposit_movement, :refunded, contract: contract, amount: 30_000, occurred_on: Date.new(2027, 2, 1))
+
+        # 1〜3 月は前の年の年末（2026/12/31）の残高。2027 年の返還はまだ引かない
+        travel_to Date.new(2027, 2, 10) do
+          get contracts_path
+        end
+        row = response.body[/<tr id="contract_#{contract.id}".*?<\/tr>/m]
+        expect(response.body).to include("敷金残高（2026年末）")
+        expect(row).to include("110,000")
+      end
+
       it "退去日が今日以降なら、まだ入居中に表示する" do
         create(:contract, room: room, tenant_name: "見本 退去予定", moved_out_on: Date.current + 30)
         get contracts_path
@@ -110,7 +124,7 @@ RSpec.describe "入居者（賃貸契約）", type: :request do
     describe "詳細・編集（⑦）" do
       let!(:contract) { create(:contract, room: room, tenant_name: "見本 一郎") }
 
-      it "詳細画面に契約の内容と、敷金の動きの場所が表示される" do
+      it "詳細画面に契約の内容と、敷金の動きが表示される" do
         get contract_path(contract)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("見本 一郎 さんの契約")

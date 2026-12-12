@@ -7,11 +7,11 @@
 
 <section class="mt-5">
   <h2 class="text-base font-bold text-gray-900">入居中</h2>
-  <%= render "table", contracts: @current_contracts, empty_message: "入居中の入居者はいません。「入居者を追加」から登録してください。" %>
+  <%= render "table", contracts: @current_contracts, balance_date: @balance_date, empty_message: "入居中の入居者はいません。「入居者を追加」から登録してください。" %>
 </section>
 <p class="mt-3 text-xs text-gray-600">行をクリックすると、契約の詳細と敷金の動きを開きます</p>
 
 <section class="mt-8">
   <h2 class="text-base font-bold text-gray-900">退去済み</h2>
-  <%= render "table", contracts: @moved_out_contracts, empty_message: "退去済みの入居者はいません。" %>
+  <%= render "table", contracts: @moved_out_contracts, balance_date: @balance_date, empty_message: "退去済みの入居者はいません。" %>
 </section>

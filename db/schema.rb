@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_151138) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_153922) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,6 +27,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_151138) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["room_id"], name: "index_contracts_on_room_id"
+  end
+
+  create_table "deposit_movements", force: :cascade do |t|
+    t.bigint "contract_id", null: false
+    t.bigint "monthly_entry_id"
+    t.integer "kind", null: false
+    t.integer "amount", null: false
+    t.date "occurred_on", null: false
+    t.string "memo"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contract_id", "occurred_on"], name: "index_deposit_movements_on_contract_id_and_occurred_on"
+    t.index ["monthly_entry_id"], name: "index_deposit_movements_on_monthly_entry_id", unique: true
+  end
+
+  create_table "monthly_entries", force: :cascade do |t|
+    t.bigint "contract_id", null: false
+    t.date "target_month", null: false
+    t.date "posting_month", null: false
+    t.integer "rent", default: 0, null: false
+    t.integer "common_fee", default: 0, null: false
+    t.integer "parking_fee", default: 0, null: false
+    t.integer "key_money", default: 0, null: false
+    t.integer "other_income", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contract_id", "target_month"], name: "index_monthly_entries_on_contract_id_and_target_month", unique: true
   end
 
   create_table "properties", force: :cascade do |t|
@@ -68,6 +95,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_151138) do
   end
 
   add_foreign_key "contracts", "rooms"
+  add_foreign_key "deposit_movements", "contracts"
+  add_foreign_key "deposit_movements", "monthly_entries"
+  add_foreign_key "monthly_entries", "contracts"
   add_foreign_key "properties", "users"
   add_foreign_key "rooms", "properties"
   add_foreign_key "sessions", "users"
