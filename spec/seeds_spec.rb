@@ -84,6 +84,9 @@ RSpec.describe "デモデータ（db/seeds.rb）" do
     breakdown = IncomeBreakdown.new(property: property, year: 2025)
 
     expect(breakdown.rows.size).to eq(8)
+    # 3/15 に退去した 201 の入居者は、月額が日割り（32,500）ではなく契約の 64,000 + 3,000
+    moved_out_row = breakdown.rows.find { |row| row.contract.tenant_name == "架空 四郎" }
+    expect(moved_out_row.monthly_rent).to eq(67_000)
     expect(breakdown.total.to_h).to eq(
       annual_rent: 4_642_500, key_money: 188_000, other_income: 55_000, deposit_balance: 750_000
     )
