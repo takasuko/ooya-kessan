@@ -11,7 +11,7 @@ RSpec.describe "ユーザー登録", type: :request do
     it "ログイン済みなら、ホームへ移動する" do
       sign_in_as(create(:user))
       get new_registration_path
-      expect(response).to redirect_to(home_path)
+      expect(response).to redirect_to(income_breakdown_path)
     end
   end
 
@@ -27,7 +27,7 @@ RSpec.describe "ユーザー登録", type: :request do
 
       it "ログイン状態になり、ホームへ移動する" do
         post registration_path, params: valid_params
-        expect(response).to redirect_to(home_path)
+        expect(response).to redirect_to(income_breakdown_path)
 
         follow_redirect!
         expect(response).to have_http_status(:ok)

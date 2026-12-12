@@ -12,7 +12,7 @@ class RegistrationsController < ApplicationController
     if @user.save
       # 登録できたら、そのままログイン状態にする
       start_new_session_for @user
-      redirect_to home_path, notice: "ユーザー登録が完了しました。"
+      redirect_to income_breakdown_path, notice: "ユーザー登録が完了しました。"
     else
       render :new, status: :unprocessable_content
     end

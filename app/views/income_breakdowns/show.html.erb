@@ -1,0 +1,133 @@
+<%# ④ 不動産所得の収入の内訳（ログイン後のホーム）。青色申告決算書と同じ列の並びで、契約ごとに 1 行 %>
+<% breakdown = @income_breakdown %>
+<% content_for :title, "収入の内訳 #{@year}年分 | 大家さんの決算メーカー" %>
+<% secondary_button = "cursor-pointer rounded-md border border-brand bg-white px-4 py-2 text-center text-sm font-bold text-brand hover:bg-brand-light" %>
+<% th_class = "border-b border-gray-300 px-2.5 py-2 text-left font-bold whitespace-nowrap" %>
+<% td_class = "border-b border-gray-200 px-2.5 py-2 align-top" %>
+<% amount_class = "text-right whitespace-nowrap tabular-nums" %>
+
+<div data-controller="income-breakdown">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <h1 class="text-xl font-bold text-gray-900">不動産所得の収入の内訳（<%= wareki_year(@year) %>分）</h1>
+
+    <% if breakdown %>
+      <div class="flex items-end gap-3">
+        <%= form_with url: income_breakdown_path, method: :get, data: { income_breakdown_target: "form", turbo_action: "replace" } do |form| %>
+          <%= form.label :year, "対象年", class: "block text-xs text-gray-600" %>
+          <%= form.select :year, breakdown.year_options.map { |year| [ year_option_label(year), year ] },
+                { selected: @year },
+                data: { action: "income-breakdown#changeYear" },
+                class: "mt-1 w-48 rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:border-brand focus:outline-none" %>
+          <noscript><%= form.submit "表示", name: nil, class: secondary_button %></noscript>
+        <% end %>
+        <% if breakdown.rows.any? %>
+          <button type="button" class="<%= secondary_button %>" data-action="income-breakdown#copy">表をコピー</button>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if breakdown.nil? %>
+    <%= render "empty", message: "まず、物件と部屋を登録してください。",
+                        link_label: "物件を登録する", link_path: new_property_path %>
+  <% elsif breakdown.contracts.empty? %>
+    <%= render "empty", message: "入居者（賃貸契約）がまだ登録されていません。",
+                        link_label: "入居者を登録する", link_path: new_contract_path %>
+  <% else %>
+    <%# 合計のカード（決算書の「計」の欄） %>
+    <dl class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <% [ [ "賃貸料（年額）の合計", breakdown.total.annual_rent ],
+           [ "礼金・権利金・更新料", breakdown.total.key_money ],
+           [ "名義書換料その他", breakdown.total.other_income ],
+           [ "保証金・敷金（期末残高）", breakdown.total.deposit_balance ] ].each do |label, amount| %>
+        <div class="rounded-md border border-gray-300 bg-white px-4 py-3">
+          <dt class="text-xs text-gray-600"><%= label %></dt>
+          <dd class="mt-1 text-lg font-bold text-gray-900 tabular-nums"><%= number_with_delimiter(amount) %>円</dd>
+        </div>
+      <% end %>
+    </dl>
+
+    <%# 入居中の契約があるのに、月次入力がない月 %>
+    <% unregistered_months = breakdown.unregistered_months %>
+    <% if unregistered_months.any? %>
+      <div id="unregistered_months" class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md bg-amber-50 px-4 py-2.5 text-sm">
+        <span class="font-bold text-amber-800">未登録の月があります</span>
+        <span class="text-gray-800">登録する月を選んでください</span>
+        <% unregistered_months.each do |month| %>
+          <%= link_to "#{month.month}月", monthly_report_path(month: MonthlyReport.format_month(month)),
+                class: "rounded border border-gray-300 bg-white px-2.5 py-0.5 text-xs text-gray-800 hover:bg-gray-50" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# 年をまたぐ月は、計上年月を利用者に確認してもらう（README 7 章） %>
+    <% december = Date.new(@year, 12, 1) %>
+    <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-amber-50 px-4 py-2.5 text-sm">
+      <span class="font-bold text-amber-800">年をまたぐ月を確認</span>
+      <span class="text-gray-800">
+        <%= link_to "12月分", monthly_report_path(month: MonthlyReport.format_month(december)), class: "text-brand underline hover:text-brand-dark" %>と<%= link_to "翌年1月分", monthly_report_path(month: MonthlyReport.format_month(december.next_month)), class: "text-brand underline hover:text-brand-dark" %>は、契約上の支払日で計上年が変わることがあります
+      </span>
+    </div>
+
+    <% if breakdown.rows.empty? %>
+      <%= render "empty", message: "#{@year}年に計上した月次入力がありません。",
+                          link_label: "月次入力を登録する", link_path: monthly_report_path %>
+    <% else %>
+      <div class="mt-5 overflow-x-auto rounded border border-gray-300 bg-white">
+        <table id="income_breakdown_table" class="w-full min-w-[72rem] border-collapse text-sm" data-income-breakdown-target="table">
+          <thead class="bg-gray-100 text-gray-700">
+            <tr>
+              <th scope="col" class="<%= th_class %>">貸家・貸地等の別</th>
+              <th scope="col" class="<%= th_class %>">用途</th>
+              <th scope="col" class="<%= th_class %>">不動産の所在地</th>
+              <th scope="col" class="<%= th_class %>">賃借人の住所・氏名</th>
+              <th scope="col" class="<%= th_class %> text-right">貸付面積（㎡）</th>
+              <th scope="col" class="<%= th_class %>">賃貸契約期間</th>
+              <th scope="col" class="<%= th_class %> text-right">賃貸料（年額）</th>
+              <th scope="col" class="<%= th_class %> text-right">賃貸料（月額）</th>
+              <th scope="col" class="<%= th_class %> text-right">礼金・権利金・更新料</th>
+              <th scope="col" class="<%= th_class %> text-right">名義書換料その他</th>
+              <th scope="col" class="<%= th_class %> text-right">保証金・敷金（期末残高）</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-900">
+            <% breakdown.rows.each do |row| %>
+              <% contract = row.contract %>
+              <tr id="<%= dom_id(contract, :breakdown) %>">
+                <td class="<%= td_class %> whitespace-nowrap"><%= breakdown.property.human_enum(:category) %></td>
+                <td class="<%= td_class %> whitespace-nowrap"><%= contract.room.human_enum(:usage) %></td>
+                <td class="<%= td_class %>"><%= breakdown.property.address %> <%= contract.room.number %></td>
+                <td class="<%= td_class %>">
+                  <span class="block text-xs text-gray-600"><%= contract.display_address %></span>
+                  <%= link_to contract.tenant_name, contract_path(contract), class: "hover:underline" %>（<%= contract.room.number %>）
+                </td>
+                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_area(contract.room.area) %></td>
+                <td class="<%= td_class %> whitespace-nowrap"><%= contract_period(contract) %></td>
+                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.annual_rent) %></td>
+                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.monthly_rent) %></td>
+                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.key_money) %></td>
+                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.other_income) %></td>
+                <td class="<%= td_class %> <%= amount_class %>"><%= breakdown_amount(row.deposit_balance) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+          <tfoot class="bg-brand-light font-bold text-gray-900">
+            <tr id="income_breakdown_total">
+              <th scope="row" class="px-2.5 py-2 text-left">計</th>
+              <td class="px-2.5 py-2" colspan="5"></td>
+              <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.annual_rent) %></td>
+              <td class="px-2.5 py-2"></td>
+              <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.key_money) %></td>
+              <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.other_income) %></td>
+              <td class="px-2.5 py-2 <%= amount_class %>"><%= number_with_delimiter(breakdown.total.deposit_balance) %></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-gray-600" role="status" data-income-breakdown-target="status"></p>
+      <p class="mt-1 text-xs text-gray-600">名義書換料その他には、その年に償却した（返還しない）敷金を含みます。表が横に長いときは、横にスクロールできます</p>
+    <% end %>
+  <% end %>
+
+  <p class="mt-4 text-xs text-gray-600">※ 計算結果は最終的にご自身で確認してください</p>
+</div>

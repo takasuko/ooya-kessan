@@ -1,11 +1,11 @@
 <%# ログイン後のヘッダー %>
 <header class="bg-brand">
   <div class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
-    <%= link_to "大家さんの決算メーカー", home_path, class: "text-base font-bold text-white sm:text-lg" %>
+    <%= link_to "大家さんの決算メーカー", income_breakdown_path, class: "text-base font-bold text-white sm:text-lg" %>
 
     <nav class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-white">
-      <%# 「収入の内訳」は仮のホームへのリンク。④ 収入の内訳の画面を作る issue で差し替える %>
-      <%= link_to "収入の内訳", home_path, class: "hover:underline" %>
+      <%# ④ 収入の内訳がログイン後のホーム %>
+      <%= link_to "収入の内訳", income_breakdown_path, class: "hover:underline" %>
       <%= link_to "月次入力", monthly_report_path, class: "hover:underline" %>
       <%= link_to "入居者", contracts_path, class: "hover:underline" %>
       <%= link_to "物件・部屋", property_path, class: "hover:underline" %>

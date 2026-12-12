@@ -13,6 +13,11 @@ RSpec.describe Room, type: :model do
         expect(room.errors[:number]).to include("を入力してください")
       end
 
+      it "20 文字まで有効、21 文字以上だと無効" do
+        expect(build(:room, number: "1" * 20)).to be_valid
+        expect(build(:room, number: "1" * 21)).to be_invalid
+      end
+
       it "同じ物件の中で重複すると無効" do
         property = create(:property)
         create(:room, property: property, number: "101")

@@ -7,8 +7,8 @@ Rails.application.routes.draw do
   # ユーザー登録
   resource :registration, only: %i[ new create ]
 
-  # 仮のホーム（④ 収入の内訳を作るときに差し替える）
-  get "home", to: "home#index"
+  # ④ 不動産所得の収入の内訳（ログイン後のホーム）。年は ?year=2025 で指定する
+  resource :income_breakdown, only: :show
 
   # ⑨ 物件・部屋の設定。MVP では 1 ユーザー 1 物件なので、単数形の resource にする（/property）
   # 部屋の削除は、入居者（契約）とつながるため今は作らない

@@ -13,6 +13,6 @@ class StaticPagesController < ApplicationController
   private
 
   def redirect_to_home_if_authenticated
-    redirect_to home_path if authenticated?
+    redirect_to income_breakdown_path if authenticated?
   end
 end
