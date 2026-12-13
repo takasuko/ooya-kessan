@@ -2,23 +2,24 @@
 <%= render "shared/error_messages", record: property %>
 
 <%= form_with model: property, url: property_path, class: "mt-5" do |form| %>
+  <%= required_note %>
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-[12rem_12rem_1fr]">
     <div>
-      <%= form.label :name, class: "block text-xs text-gray-600" %>
+      <%= required_label form, :name %>
       <%= form.text_field :name, required: true, maxlength: 100, autofocus: true,
             placeholder: "例：サンプルハイツ",
             class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
     </div>
 
     <div>
-      <%= form.label :category, class: "block text-xs text-gray-600" %>
+      <%= required_label form, :category %>
       <%= form.select :category, Property.category_options, { prompt: "選択してください" },
             required: true,
             class: "mt-1 block w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
     </div>
 
     <div>
-      <%= form.label :address, class: "block text-xs text-gray-600" %>
+      <%= required_label form, :address %>
       <%= form.text_field :address, required: true, maxlength: 255,
             placeholder: "例：東京都〇〇区〇〇1-2-3",
             class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>

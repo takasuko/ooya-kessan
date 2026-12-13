@@ -12,4 +12,7 @@ class User < ApplicationRecord
                             format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   # 必須チェックと確認用との一致は has_secure_password が行う
   validates :password, length: { minimum: 8 }, allow_nil: true
+  # has_secure_password は、確認用が送られてこない（nil）と一致のチェックをしないので、
+  # パスワードを決めるときは確認用も必須にする
+  validates :password_confirmation, presence: true, if: -> { password.present? }
 end

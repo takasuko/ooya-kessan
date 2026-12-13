@@ -7,7 +7,8 @@ RSpec.describe "新規登録から収入の内訳まで", type: :system do
     # 新規登録
     visit new_registration_path
     fill_in "メールアドレス", with: "flow@example.com"
-    fill_in "パスワード", with: "password123"
+    # 「パスワード（確認）」と区別するため、必須の印（※必須）も含めたラベルの全文で探す
+    fill_in "パスワード※必須", with: "password123"
     fill_in "パスワード（確認）", with: "password123"
     click_button "登録する"
     expect(page).to have_content "ユーザー登録が完了しました。"

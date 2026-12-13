@@ -56,7 +56,8 @@
 <% else %>
   <%= form_with url: monthly_report_path(month: report.month_param), method: :patch, scope: :monthly_report,
         data: { controller: "monthly-report", action: "input->monthly-report#recalculate" } do |form| %>
-    <div class="mt-5 overflow-x-auto rounded border border-gray-300">
+    <div class="mt-5"><%= required_note %></div>
+    <div class="mt-3 overflow-x-auto rounded border border-gray-300">
       <table class="w-full min-w-[60rem] border-collapse text-sm">
         <thead class="bg-gray-100 text-left text-xs text-gray-700">
           <tr>
@@ -65,7 +66,8 @@
             <% MonthlyReportsHelper::MONTHLY_REPORT_COLUMNS.each_value do |label| %>
               <th class="<%= th_class %>"><%= label %></th>
             <% end %>
-            <th class="<%= th_class %>">計上年月</th>
+            <%# relative：読み上げ用の隠し文字（sr-only）が、横スクロールする表の外にはみ出さないようにする %>
+            <th class="relative <%= th_class %>">計上年月<%= required_mark %></th>
           </tr>
         </thead>
         <tbody>
