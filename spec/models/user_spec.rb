@@ -59,6 +59,19 @@ RSpec.describe User, type: :model do
         expect(user).to be_invalid
         expect(user.errors[:password_confirmation]).to be_present
       end
+
+      it "確認用が空・送られてこないと無効" do
+        [ "", nil ].each do |confirmation|
+          user = build(:user, password: "password123", password_confirmation: confirmation)
+          expect(user).to be_invalid
+          expect(user.errors[:password_confirmation]).to include("を入力してください")
+        end
+      end
+
+      it "パスワードを変えない更新では、確認用はいらない" do
+        user = User.find(create(:user).id)
+        expect(user.update(email_address: "changed@example.com")).to be true
+      end
     end
   end
 end

@@ -59,17 +59,18 @@
   <%# 返還・償却の追加。アプリを使う前に受け取った敷金は「受領」で記録する %>
   <%= render "shared/error_messages", record: new_movement %>
   <%= form_with model: [ contract, new_movement ], class: "mt-4" do |form| %>
+    <%= required_note %>
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_2fr_auto] lg:items-end">
       <div>
-        <%= form.label :occurred_on, class: "block text-xs text-gray-600" %>
+        <%= required_label form, :occurred_on %>
         <%= form.date_field :occurred_on, required: true, class: input_class %>
       </div>
       <div>
-        <%= form.label :kind, class: "block text-xs text-gray-600" %>
+        <%= required_label form, :kind %>
         <%= form.select :kind, DepositMovement.kind_options, {}, required: true, class: "#{input_class} bg-white" %>
       </div>
       <div>
-        <%= form.label :amount, class: "block text-xs text-gray-600" %>
+        <%= required_label form, :amount %>
         <%= form.number_field :amount, required: true, min: 1, step: 1, max: Contract::MAX_AMOUNT - 1,
               placeholder: "例：35000", class: input_class %>
       </div>

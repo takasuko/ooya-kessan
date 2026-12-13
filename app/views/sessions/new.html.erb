@@ -5,15 +5,16 @@
     <h1 class="text-xl font-bold text-gray-900">ログイン</h1>
 
     <%= form_with url: session_path, class: "mt-5 space-y-4" do |form| %>
+      <%= required_note %>
       <div>
-        <%= form.label :email_address, "メールアドレス", class: "block text-xs text-gray-600" %>
+        <%= required_label form, :email_address, "メールアドレス" %>
         <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
               placeholder: "user@example.com", value: params[:email_address],
               class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>
       </div>
 
       <div>
-        <%= form.label :password, "パスワード", class: "block text-xs text-gray-600" %>
+        <%= required_label form, :password, "パスワード" %>
         <%= form.password_field :password, required: true, autocomplete: "current-password",
               placeholder: "パスワード", maxlength: 72,
               class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none" %>

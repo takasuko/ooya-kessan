@@ -5,16 +5,17 @@
 <%= render "shared/error_messages", record: contract %>
 
 <%= form_with model: contract, class: "mt-5" do |form| %>
+  <%= required_note %>
   <div class="grid grid-cols-1 gap-4 sm:max-w-4xl sm:grid-cols-2 lg:grid-cols-4">
     <div>
-      <%= form.label :room_id, Contract.human_attribute_name(:room), class: "block text-xs text-gray-600" %>
+      <%= required_label form, :room_id, Contract.human_attribute_name(:room) %>
       <%# 自分の物件の部屋だけを選択肢にする %>
       <%= form.collection_select :room_id, rooms, :id, :number, { include_blank: "選択してください" },
             required: true, class: "#{input_class} bg-white" %>
     </div>
 
     <div>
-      <%= form.label :tenant_name, class: "block text-xs text-gray-600" %>
+      <%= required_label form, :tenant_name %>
       <%= form.text_field :tenant_name, required: true, maxlength: 100, placeholder: "例：山田 太郎", class: input_class %>
     </div>
 
@@ -29,7 +30,7 @@
     </div>
 
     <div>
-      <%= form.label :moved_in_on, class: "block text-xs text-gray-600" %>
+      <%= required_label form, :moved_in_on %>
       <%= form.date_field :moved_in_on, required: true, class: input_class %>
     </div>
 
@@ -40,13 +41,13 @@
     </div>
 
     <div>
-      <%= form.label :monthly_rent, class: "block text-xs text-gray-600" %>
+      <%= required_label form, :monthly_rent %>
       <%= form.number_field :monthly_rent, required: true, min: 0, step: 1, max: Contract::MAX_AMOUNT - 1,
             placeholder: "例：55000", class: input_class %>
     </div>
 
     <div>
-      <%= form.label :common_fee, class: "block text-xs text-gray-600" %>
+      <%= required_label form, :common_fee %>
       <%= form.number_field :common_fee, required: true, min: 0, step: 1, max: Contract::MAX_AMOUNT - 1,
             placeholder: "例：3000", class: input_class %>
     </div>

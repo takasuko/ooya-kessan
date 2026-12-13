@@ -111,7 +111,7 @@ module DemoData
 
     ActiveRecord::Base.transaction do
       delete_existing
-      user = User.create!(email_address: EMAIL, password: password)
+      user = User.create!(email_address: EMAIL, password: password, password_confirmation: password)
       property = user.properties.create!(PROPERTY)
       rooms = ROOMS.to_h { |attributes| [ attributes[:number], property.rooms.create!(attributes) ] }
       CONTRACTS.each { |definition| create_contract(rooms.fetch(definition[:room]), definition) }
